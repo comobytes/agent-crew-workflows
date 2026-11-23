@@ -1,0 +1,52 @@
+{
+  "id": "feature",
+  "name": "Feature / bug (full pipeline)",
+  "description": "Plan → research + repo scan in parallel → code → test → review, with fix loops",
+  "maxIterations": 4,
+  "nodes": [
+    {
+      "id": "plan",
+      "agent": "planner",
+      "label": "Plan",
+      "approval": true,
+      "instruction": "Analyse the problem and the repository. Produce a concise implementation plan that the tester and reviewer will check against. Write the plan in Markdown with exactly these H2 headings, in this order: `## Summary`; `## Product changes` (user-visible behaviour, UX, copy, flows; no file paths); `## Technical design` (architecture, data model, API/contracts, trade-offs; no step lists); `## Code changes` (numbered steps, each with file paths; no product rationale); `## Risks & open questions`; `## Acceptance criteria` (checklist, each item tagged [product], [tech] or [code]). Number the bullets per section with prefixes P1, P2… (product), T1… (technical), C1… (code) so reviewers can reference them. Never mix categories: if a point has product and technical sides, split it into one bullet per section and cross-reference it (e.g. `see P2`). Do not modify files.",
+      "next": ["research", "scout"]
+    },
+    {
+      "id": "research",
+      "agent": "researcher",
+      "label": "Research",
+      "instruction": "Research what the plan needs from outside the repo: library APIs and versions, known pitfalls, best practices. Return short findings with source links. Skip anything the plan doesn't need.",
+      "next": ["code"]
+    },
+    {
+      "id": "scout",
+      "agent": "scout",
+      "label": "Repo scan",
+      "instruction": "Map the parts of the codebase relevant to the plan: entry points, files to change, existing patterns, how tests are run (exact command). Return a compact map with file paths. Do not modify files.",
+      "next": ["code"]
+    },
+    {
+      "id": "code",
+      "agent": "coder",
+      "label": "Code",
+      "resumeSession": true,
+      "instruction": "Implement the plan in the working directory, following existing conventions. Add or update tests for the change. Summarise what you changed (files and why) at the end.",
+      "next": ["test"]
+    },
+    {
+      "id": "test",
+      "agent": "tester",
+      "label": "Test",
+      "instruction": "Run the project's test suite and any checks (typecheck, lint) relevant to the change. Add missing tests for the acceptance criteria if needed. Report failures with the exact error output and the likely cause.",
+      "routes": { "PASS": "review", "FAIL": "code" }
+    },
+    {
+      "id": "review",
+      "agent": "reviewer",
+      "label": "Review",
+      "instruction": "Review the diff (git diff) against the plan and acceptance criteria: correctness, security, edge cases, readability. List blocking issues separately from nits. Approve only if there are no blocking issues.",
+      "routes": { "APPROVED": "$end", "CHANGES_REQUESTED": "code" }
+    }
+  ]
+}

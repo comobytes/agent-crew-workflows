@@ -1,0 +1,36 @@
+{
+  "id": "research",
+  "name": "Research only",
+  "description": "Plan the question, research the web and the repo in parallel, then a reviewed summary",
+  "maxIterations": 2,
+  "nodes": [
+    {
+      "id": "plan",
+      "agent": "planner",
+      "label": "Frame",
+      "instruction": "Turn the problem into 3-6 concrete research questions and say what a good answer looks like. Do not modify files.",
+      "next": ["research", "scout"]
+    },
+    {
+      "id": "research",
+      "agent": "researcher",
+      "label": "Web research",
+      "instruction": "Answer the research questions with sources. Compare options where relevant.",
+      "next": ["review"]
+    },
+    {
+      "id": "scout",
+      "agent": "scout",
+      "label": "Repo scan",
+      "instruction": "Find what in the codebase is relevant to the questions (current implementation, constraints). Do not modify files.",
+      "next": ["review"]
+    },
+    {
+      "id": "review",
+      "agent": "reviewer",
+      "label": "Synthesis",
+      "instruction": "Write the final answer: recommendation, trade-offs, and next steps, grounded in the research and the repo scan. Approve if the questions are answered; otherwise request changes and say what is missing.",
+      "routes": { "APPROVED": "$end", "CHANGES_REQUESTED": "research" }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "quick-fix",
+  "name": "Quick fix",
+  "description": "Code → test → review, no planning or research",
+  "maxIterations": 3,
+  "nodes": [
+    {
+      "id": "code",
+      "agent": "coder",
+      "label": "Code",
+      "resumeSession": true,
+      "instruction": "Fix the problem with the smallest correct change. Add a regression test if the project has tests. Summarise what you changed at the end.",
+      "next": ["test"]
+    },
+    {
+      "id": "test",
+      "agent": "tester",
+      "label": "Test",
+      "instruction": "Run the relevant tests and checks. Report failures with the exact error output.",
+      "routes": { "PASS": "review", "FAIL": "code" }
+    },
+    {
+      "id": "review",
+      "agent": "reviewer",
+      "label": "Review",
+      "instruction": "Review the diff for correctness and side effects. Approve only if there are no blocking issues.",
+      "routes": { "APPROVED": "$end", "CHANGES_REQUESTED": "code" }
+    }
+  ]
+}
