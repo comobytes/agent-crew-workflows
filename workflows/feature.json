@@ -46,7 +46,7 @@
       "agent": "reviewer",
       "label": "Review",
       "instruction": "Review the diff (git diff) against the plan and acceptance criteria: correctness, security, edge cases, readability. List blocking issues separately from nits. Approve only if there are no blocking issues.",
-      "routes": { "APPROVED": "$end", "CHANGES_REQUESTED": "code" }
+      "routes": { "PASS": "$end", "FAIL": "code" }
     }
   ]
 }
