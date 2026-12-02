@@ -30,7 +30,7 @@
       "agent": "reviewer",
       "label": "Synthesis",
       "instruction": "Write the final answer: recommendation, trade-offs, and next steps, grounded in the research and the repo scan. Approve if the questions are answered; otherwise request changes and say what is missing.",
-      "routes": { "APPROVED": "$end", "CHANGES_REQUESTED": "research" }
+      "routes": { "PASS": "$end", "FAIL": "research" }
     }
   ]
 }

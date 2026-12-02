@@ -24,7 +24,7 @@
       "agent": "reviewer",
       "label": "Review",
       "instruction": "Review the diff for correctness and side effects. Approve only if there are no blocking issues.",
-      "routes": { "APPROVED": "$end", "CHANGES_REQUESTED": "code" }
+      "routes": { "PASS": "$end", "FAIL": "code" }
     }
   ]
 }

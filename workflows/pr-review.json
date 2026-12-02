@@ -9,7 +9,7 @@
       "agent": "reviewer",
       "label": "Review",
       "instruction": "Review the pull request described in the task. Read the diff and the code around it; split findings into Blocking and Nits, with file and line for each. Do not modify files.",
-      "routes": { "APPROVED": "$end", "CHANGES_REQUESTED": "$end" }
+      "routes": { "PASS": "$end", "FAIL": "$end" }
     }
   ]
 }
