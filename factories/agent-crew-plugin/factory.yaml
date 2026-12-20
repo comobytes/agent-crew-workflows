@@ -1,0 +1,53 @@
+schemaVersion: v1alpha1
+name: agent-crew-plugin
+description: Builds an Agent Crew plugin from a description of the problem. Spec with your approval, implementation, checks and review. The plugin is left switched off.
+
+workerDefaults:
+  harness:
+    type: claude-code
+
+blueprint:
+  worker: foreman
+  start:
+    to: spec
+  stages:
+    spec:
+      worker: foreman
+      inputs: "request: what the plugin should do."
+      outputs: "spec: the plugin spec, with the plugin id and the absolute plugin folder."
+      prompt: Scope the request and write the plugin spec.
+      gates:
+        approval:
+          prompt: Show the spec and ask for approval, with any open questions and your recommendation for each.
+          outputs: approved, or changes requested with the feedback.
+      to:
+        - stage: spec
+          when: approval is changes requested
+        - stage: implement
+          when: approval is approved
+    implement:
+      worker: implement
+      inputs: The approved spec, or the failures and findings of an earlier round.
+      outputs: "changes: the plugin folder, files written, how earlier feedback was addressed, what is untested."
+      prompt: Build the plugin from the approved spec, or fix what was reported.
+      to: verify
+    verify:
+      worker: verify
+      inputs: The spec and the implementation report.
+      outputs: "verdict: pass or fail, with the exact trimmed failing output."
+      prompt: Verify that the plugin passes its checks and is ready to import.
+      to:
+        - stage: review
+          when: verdict is pass
+        - stage: implement
+          when: verdict is fail
+    review:
+      worker: review
+      inputs: The spec, the implementation report and the verification result.
+      outputs: "verdict: approved or changes_requested, with findings. When approved, the user report: what the plugin does, its settings and sign-in, what to try first, local UI components and why, what is untested."
+      prompt: Review the plugin.
+      to:
+        - stage: end
+          when: verdict is approved
+        - stage: implement
+          when: verdict is changes_requested
