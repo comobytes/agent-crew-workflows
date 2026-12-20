@@ -31,21 +31,21 @@
       "agent": "coder",
       "label": "Code",
       "resumeSession": true,
-      "instruction": "Implement the plan in the working directory, following existing conventions. Add or update tests for the change. Summarise what you changed (files and why) at the end.",
+      "instruction": "Implement the plan in the working directory, following existing conventions. Add or update tests for the change. Summarise what you changed (files and why) at the end. When tests or review sent the work back, fix every blocking point and say how. Do not commit or push.",
       "next": ["test"]
     },
     {
       "id": "test",
       "agent": "tester",
       "label": "Test",
-      "instruction": "Run the project's test suite and any checks (typecheck, lint) relevant to the change. Add missing tests for the acceptance criteria if needed. Report failures with the exact error output and the likely cause.",
+      "instruction": "Run the project's test suite and any checks (typecheck, lint) relevant to the change. Add missing tests for the acceptance criteria if needed. Report failures with the exact error output and the likely cause. Fix tests you added if they are wrong, but do not change product code. End your answer with exactly `VERDICT: PASS` when every check passes, or `VERDICT: FAIL` when one fails. Use no other verdict word.",
       "routes": { "PASS": "review", "FAIL": "code" }
     },
     {
       "id": "review",
       "agent": "reviewer",
       "label": "Review",
-      "instruction": "Review the diff (git diff) against the plan and acceptance criteria: correctness, security, edge cases, readability. List blocking issues separately from nits. Approve only if there are no blocking issues.",
+      "instruction": "Review the diff (git diff) against the plan and acceptance criteria: correctness, security, edge cases, readability. List blocking issues separately from nits. Check each acceptance criterion and say whether it is met. End your answer with exactly `VERDICT: PASS` when there are no blocking issues, or `VERDICT: FAIL` when there are. Use no other verdict word.",
       "routes": { "PASS": "$end", "FAIL": "code" }
     }
   ]
