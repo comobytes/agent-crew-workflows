@@ -1,0 +1,41 @@
+schemaVersion: v1alpha1
+name: security-review
+description: Security review that changes no code. Scope, audit, challenge the findings and report.
+
+workerDefaults:
+  harness:
+    type: claude-code
+
+blueprint:
+  worker: security-lead
+  start:
+    to: scope
+  stages:
+    scope:
+      worker: security-lead
+      inputs: The request.
+      outputs: "scope: what is reviewed, entry points, trust boundaries, areas of most risk."
+      prompt: Define the scope of the security review.
+      to: audit
+    audit:
+      worker: security-auditor
+      inputs: The scope, or the gaps the verifier named.
+      outputs: "findings: each with file, line, severity, scenario and fix."
+      prompt: Audit the scope for vulnerabilities.
+      to: challenge
+    challenge:
+      worker: security-verifier
+      inputs: The scope and the findings.
+      outputs: "checked findings: confirmed, plausible or rejected, and any gaps in coverage."
+      prompt: Challenge each finding and look for gaps.
+      to:
+        - stage: report
+          when: the important parts of the scope were examined
+        - stage: audit
+          when: an important part of the scope was not examined
+    report:
+      worker: security-lead
+      inputs: The scope and the checked findings.
+      outputs: "report: verdict, confirmed and plausible findings by severity, what was not reviewed."
+      prompt: Write the security report. Leave rejected findings out.
+      to: end

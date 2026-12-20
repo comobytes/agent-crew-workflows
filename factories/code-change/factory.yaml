@@ -1,0 +1,68 @@
+schemaVersion: v1alpha1
+name: code-change
+description: Makes a code change. Plan with your approval, tests and code written in parallel, then checks and review.
+
+workerDefaults:
+  harness:
+    type: claude-code
+
+blueprint:
+  worker: change-lead
+  start:
+    to: plan
+  stages:
+    plan:
+      worker: change-lead
+      inputs: The request, or the plan and the feedback on it.
+      outputs: "plan: summary, changes with file paths, acceptance criteria, test commands, risks."
+      prompt: Write the plan for this change.
+      gates:
+        approval:
+          prompt: Show the plan and ask for approval, changes or cancellation.
+          outputs: approved, or changes requested with the feedback, or cancelled.
+      to:
+        - stage: contract
+          when: approval is approved
+        - stage: plan
+          when: approval is changes requested
+        - stage: end
+          when: approval is cancelled
+    contract:
+      worker: change-lead
+      inputs: The approved plan and any feedback given with the approval.
+      outputs: "contract: the approved plan, plus file paths, names, signatures, inputs, outputs, errors, which files are tests and which are product code, and the test command."
+      prompt: Fix the contract so the tests and the code can be written at the same time by two workers who cannot talk. Leave nothing to be decided later. Repeat the plan's acceptance criteria and changes.
+      to:
+        parallel: [write-tests, implement]
+    write-tests:
+      worker: change-tester
+      inputs: The contract.
+      outputs: "tests: files, the criterion each one covers and the test command."
+      prompt: Write the tests for the contract. The product code is being written at the same time, so edit only test files. Tests may fail until that code exists; that is expected.
+      to: verify
+    implement:
+      worker: change-coder
+      inputs: The contract, or the failures and findings of an earlier round.
+      outputs: "changes: files and why, how earlier feedback was addressed, any test you corrected."
+      prompt: Implement the contract, or fix what was reported. On the first round the tests are being written at the same time, so edit only product code.
+      to: verify
+    verify:
+      worker: change-verifier
+      inputs: The plan's acceptance criteria and the changes.
+      outputs: "result: checks passed or failed, each criterion with evidence."
+      prompt: Run the checks and verify the acceptance criteria.
+      to:
+        - stage: review
+          when: the checks pass and every checkable criterion is met
+        - stage: implement
+          when: a check fails, a test is wrong or a criterion is not met
+    review:
+      worker: change-reviewer
+      inputs: The plan, the changes and the verification result.
+      outputs: "review: blocking findings and nits."
+      prompt: Review the change against the plan.
+      to:
+        - stage: end
+          when: there are no blocking findings
+        - stage: implement
+          when: there are blocking findings
