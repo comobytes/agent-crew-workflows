@@ -1,0 +1,56 @@
+schemaVersion: v1alpha1
+name: bug-fix
+description: Fixes a bug. Reproduce and find the root cause, fix it, run the checks and review.
+
+workerDefaults:
+  harness:
+    type: claude-code
+
+blueprint:
+  worker: bug-investigator
+  start:
+    to: reproduce
+  stages:
+    reproduce:
+      worker: bug-investigator
+      inputs: The bug report, and anything the developer added.
+      outputs: "diagnosis: steps to reproduce, the failing test, root cause with file and line."
+      prompt: Reproduce the bug and find its root cause.
+      gates:
+        cannot-reproduce:
+          when: you could not reproduce the bug or find its cause
+          prompt: Say what you tried and ask for the missing information.
+          outputs: more information, or fix it anyway, or stop.
+      to:
+        - stage: fix
+          when: the cause is found, or cannot-reproduce is answered with fix it anyway
+        - stage: reproduce
+          when: cannot-reproduce is answered with more information
+        - stage: end
+          when: cannot-reproduce is answered with stop
+    fix:
+      worker: bug-fixer
+      inputs: The diagnosis, or the failures and findings of an earlier round.
+      outputs: "changes: files and why, how earlier feedback was addressed."
+      prompt: Fix the bug, or fix what was reported.
+      to: verify
+    verify:
+      worker: bug-verifier
+      inputs: The diagnosis and the changes.
+      outputs: "result: whether the bug is gone and the checks pass, with evidence."
+      prompt: Verify the fix.
+      to:
+        - stage: review
+          when: the bug is gone and the checks pass
+        - stage: fix
+          when: the bug is still there or a check fails
+    review:
+      worker: bug-reviewer
+      inputs: The diagnosis, the changes and the verification result.
+      outputs: "review: blocking findings and nits."
+      prompt: Review the fix.
+      to:
+        - stage: end
+          when: there are no blocking findings
+        - stage: fix
+          when: there are blocking findings
