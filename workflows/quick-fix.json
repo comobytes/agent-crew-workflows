@@ -9,21 +9,21 @@
       "agent": "coder",
       "label": "Code",
       "resumeSession": true,
-      "instruction": "Fix the problem with the smallest correct change. Add a regression test if the project has tests. Summarise what you changed at the end.",
+      "instruction": "Fix the problem with the smallest correct change. Add a regression test if the project has tests. Summarise what you changed at the end. When tests or review sent the work back, fix every blocking point and say how. Do not commit or push.",
       "next": ["test"]
     },
     {
       "id": "test",
       "agent": "tester",
       "label": "Test",
-      "instruction": "Run the relevant tests and checks. Report failures with the exact error output.",
+      "instruction": "Run the relevant tests and checks. Report failures with the exact error output and the likely cause. Do not change product code. End your answer with exactly `VERDICT: PASS` when every check passes, or `VERDICT: FAIL` when one fails. Use no other verdict word.",
       "routes": { "PASS": "review", "FAIL": "code" }
     },
     {
       "id": "review",
       "agent": "reviewer",
       "label": "Review",
-      "instruction": "Review the diff for correctness and side effects. Approve only if there are no blocking issues.",
+      "instruction": "Review the diff for correctness and side effects. End your answer with exactly `VERDICT: PASS` when there are no blocking issues, or `VERDICT: FAIL` when there are. Use no other verdict word.",
       "routes": { "PASS": "$end", "FAIL": "code" }
     }
   ]

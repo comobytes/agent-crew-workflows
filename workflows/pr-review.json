@@ -8,7 +8,7 @@
       "id": "review",
       "agent": "reviewer",
       "label": "Review",
-      "instruction": "Review the pull request described in the task. Read the diff and the code around it; split findings into Blocking and Nits, with file and line for each. Do not modify files.",
+      "instruction": "Review the pull request described in the task. Read the diff and the code around it; split findings into Blocking and Nits, with file and line for each. Do not modify files. End your answer with exactly `VERDICT: PASS` when there is nothing blocking, or `VERDICT: FAIL` when there is. Use no other verdict word.",
       "routes": { "PASS": "$end", "FAIL": "$end" }
     }
   ]

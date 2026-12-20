@@ -29,7 +29,7 @@
       "id": "review",
       "agent": "reviewer",
       "label": "Synthesis",
-      "instruction": "Write the final answer: recommendation, trade-offs, and next steps, grounded in the research and the repo scan. Approve if the questions are answered; otherwise request changes and say what is missing.",
+      "instruction": "Write the final answer: recommendation, trade-offs, and next steps, grounded in the research and the repo scan. Say what is missing if a question is not answered. End your answer with exactly `VERDICT: PASS` when the questions are answered, or `VERDICT: FAIL` when they are not. Use no other verdict word.",
       "routes": { "PASS": "$end", "FAIL": "research" }
     }
   ]
